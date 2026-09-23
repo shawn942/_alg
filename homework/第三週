@@ -1,0 +1,155 @@
+ 用chatgpt 
+```python
+from itertools import product
+
+
+def evaluate_clause(clause, assignment):
+    """
+    判斷一個 clause 是否為 True。
+
+    clause:
+        list，例如 [1, -2, 3]
+        1  表示 x1
+        -2 表示 NOT x2
+        3  表示 x3
+
+    assignment:
+        dict，例如 {1: True, 2: False, 3: True}
+    """
+
+    for literal in clause:
+        variable = abs(literal)
+
+        if literal > 0:
+            # x_variable
+            if assignment[variable]:
+                return True
+        else:
+            # NOT x_variable
+            if not assignment[variable]:
+                return True
+
+    return False
+
+
+def evaluate_formula(formula, assignment):
+    """
+    判斷整個 CNF formula 是否為 True。
+
+    CNF:
+        clause1 AND clause2 AND ...
+
+    所以只要有任何一個 clause 是 False，
+    整個 formula 就是 False。
+    """
+
+    for clause in formula:
+        if not evaluate_clause(clause, assignment):
+            return False
+
+    return True
+
+
+def solve_sat(formula, num_variables):
+    """
+    使用真值表列舉所有可能的 assignment。
+
+    回傳：
+        (True, assignment)  -> SAT
+        (False, None)       -> UNSAT
+    """
+
+    # 系統性列舉 2^n 種 Boolean 組合
+    for values in product([False, True], repeat=num_variables):
+
+        # 將 tuple 轉成：
+        # {1: False, 2: True, 3: False, ...}
+        assignment = {
+            variable: values[variable - 1]
+            for variable in range(1, num_variables + 1)
+        }
+
+        # 檢查目前這一列是否滿足整個公式
+        if evaluate_formula(formula, assignment):
+            return True, assignment
+
+    # 所有可能都試過，仍然沒有找到解
+    return False, None
+
+
+def print_truth_table(formula, num_variables):
+    """
+    列印完整真值表。
+    """
+
+    print("\nTruth Table")
+    print("-" * (num_variables * 6 + 12))
+
+    # 表頭
+    for i in range(1, num_variables + 1):
+        print(f"x{i:^5}", end="")
+    print(" | Result")
+
+    print("-" * (num_variables * 6 + 12))
+
+    # 列舉所有 assignment
+    for values in product([False, True], repeat=num_variables):
+
+        assignment = {
+            variable: values[variable - 1]
+            for variable in range(1, num_variables + 1)
+        }
+
+        result = evaluate_formula(formula, assignment)
+
+        for value in values:
+            print(f"{str(value):^6}", end="")
+
+        print(f" | {result}")
+
+
+# ============================================================
+# Example
+# ============================================================
+
+# 公式：
+#
+# (x1 OR NOT x2 OR x3)
+# AND
+# (NOT x1 OR x2)
+# AND
+# (x2 OR x3)
+#
+# 使用：
+#   1  = x
+#  -1  = NOT x
+#
+formula = [
+    [1, -2, 3],
+    [-1, 2],
+    [2, 3]
+]
+
+num_variables = 3
+
+
+# 印出完整真值表
+print_truth_table(formula, num_variables)
+
+
+# 解 SAT
+sat, solution = solve_sat(formula, num_variables)
+
+print("\nResult")
+print("------")
+
+if sat:
+    print("SAT")
+    print("找到滿足條件的 assignment：")
+
+    for variable in range(1, num_variables + 1):
+        print(f"x{variable} = {solution[variable]}")
+else:
+    print("UNSAT")
+    print("不存在可以滿足此公式的 assignment。")
+```
