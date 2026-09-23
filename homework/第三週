@@ -1,5 +1,5 @@
  用chatgpt 
-```python
+
 from itertools import product
 
 
