@@ -1,6 +1,6 @@
 # HW14 — 用搜尋法解決五個經典問題
 
-學生：謝宗廷　學號：111310543
+學生：徐品豐　學號：111310534
 
 參考：[ccc115a/alg week9-search](https://github.com/ccc115a/alg/blob/main/_more/homework/week9-search/README.md)
 
